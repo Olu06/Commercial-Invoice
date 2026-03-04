@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Commercial Invoice — CI-2026-0001</title>
+<style>
+/* ════════════════════════════════════════════════════════════
+   RESET & TOKENS
+   ════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+
+:root {
+  /* TWO COLOURS ONLY */
+  --navy:   #1B2E4B;   /* primary – headers, accents, bold text */
+  --white:  #FFFFFF;   /* secondary – backgrounds, text on navy */
+
+  /* Tints derived from the two (not extra colours) */
+  --navy-90:  rgba(27,46,75,.9);
+  --navy-08:  rgba(27,46,75,.08);
+  --navy-04:  rgba(27,46,75,.04);
+  --navy-20:  rgba(27,46,75,.20);
+  --navy-40:  rgba(27,46,75,.40);
+  --navy-60:  rgba(27,46,75,.60);
+
+  --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  --radius: 3px;
+  --shadow: 0 4px 32px rgba(27,46,75,.14), 0 1px 6px rgba(27,46,75,.08);
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--navy-08);
+  color: var(--navy);
+  min-height: 100vh;
+}
+
+/* ════════════════════════════════════════════════════════════
+   TOOLBAR
+   ════════════════════════════════════════════════════════════ */
+#toolbar {
+  position: sticky; top: 0; z-index: 300;
+  background: var(--navy);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 56px; gap: 16px;
+  box-shadow: 0 2px 12px rgba(27,46,75,.35);
+}
+.tb-left  { display: flex; align-items: center; gap: 16px; }
+.tb-logo  {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  color: var(--white); letter-spacing: .14em;
+  border: 1.5px solid var(--navy-40); border-radius: var(--radius);
+  padding: 4px 9px;
+}
+.tb-title {
+  font-size: 12px; font-weight: 600; color: var(--white);
+  letter-spacing: .04em;
+}
+.tb-divider { width: 1px; height: 20px; background: var(--navy-40); }
+.tb-hint {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--navy-60); letter-spacing: .04em;
+  transition: color .2s;
+}
+.tb-hint.active { color: rgba(255,255,255,.7); }
+.tb-right { display: flex; gap: 8px; align-items: center; }
+
+/* Buttons */
+.btn {
+  font-family: var(--sans); font-size: 11px; font-weight: 600;
+  letter-spacing: .03em; cursor: pointer; border: none;
+  padding: 8px 18px; border-radius: var(--radius);
+  transition: all .15s; white-space: nowrap;
+}
+.btn-ghost {
+  background: transparent; color: var(--navy-60);
+  border: 1.5px solid var(--navy-40);
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,.5); color: var(--white); }
+.btn-outline {
+  background: transparent; color: rgba(255,255,255,.75);
+  border: 1.5px solid rgba(255,255,255,.25);
+}
+.btn-outline:hover { background: rgba(255,255,255,.1); color: var(--white); }
+.btn-solid {
+  background: var(--white); color: var(--navy);
+}
+.btn-solid:hover { background: rgba(255,255,255,.88); }
+.btn-danger {
+  background: transparent; color: rgba(255,255,255,.4);
+  border: none; font-size: 16px; padding: 4px 8px; line-height: 1;
+  border-radius: 2px;
+}
+.btn-danger:hover { color: #ff6b6b; background: rgba(255,255,255,.08); }
+
+/* ════════════════════════════════════════════════════════════
+   PAGE WRAPPER
+   ════════════════════════════════════════════════════════════ */
+.page-wrap {
+  max-width: 1040px; margin: 32px auto 80px;
+  padding: 0 24px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   PAPER (the invoice card)
+   ════════════════════════════════════════════════════════════ */
+.paper {
+  background: var(--white);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* ════════════════════════════════════════════════════════════
+   EDITABLE PRIMITIVES
+   ════════════════════════════════════════════════════════════ */
+[contenteditable] {
+  outline: none; cursor: text; border-radius: 2px;
+  transition: background .12s, box-shadow .12s;
+}
+[contenteditable]:hover {
+  background: var(--navy-04);
+  box-shadow: 0 0 0 3px var(--navy-08);
+}
+[contenteditable]:focus {
+  background: var(--white);
+  box-shadow: 0 0 0 2px var(--navy);
+}
+[contenteditable][data-ph]:empty::before {
+  content: attr(data-ph);
+  color: var(--navy-20); pointer-events: none;
+}
+
+input.ef, select.ef {
+  font-family: inherit; font-size: inherit;
+  color: var(--navy); background: transparent;
+  border: none; width: 100%; padding: 2px 4px; border-radius: 2px;
+  transition: background .12s, box-shadow .12s;
+}
+input.ef:hover  { background: var(--navy-04); box-shadow: 0 0 0 3px var(--navy-08); }
+input.ef:focus  { background: var(--white); box-shadow: 0 0 0 2px var(--navy); outline: none; }
+input.ef::placeholder { color: var(--navy-20); }
+input.ef.right  { text-align: right; }
+input.ef.mono   { font-family: var(--mono); }
+
+/* ════════════════════════════════════════════════════════════
+   HEADER BAND
+   ════════════════════════════════════════════════════════════ */
+.inv-header {
+  background: var(--navy);
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 24px;
+  padding: 36px 48px 32px;
+}
+.hdr-left {}
+.hdr-doc {
+  font-size: 32px; font-weight: 700; color: var(--white);
+  letter-spacing: -.03em; line-height: 1;
+}
+.hdr-sub {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 400;
+  color: var(--navy-60); letter-spacing: .14em; text-transform: uppercase;
+  margin-top: 7px;
+}
+.hdr-right {
+  display: flex; flex-direction: column; gap: 2px;
+  min-width: 220px;
+}
+.hdr-meta-row {
+  display: grid; grid-template-columns: 90px 1fr;
+  align-items: center; padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.hdr-meta-row:last-child { border-bottom: none; }
+.hdr-meta-key {
+  font-family: var(--mono); font-size: 8px; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--navy-60);
+}
+.hdr-meta-val {
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+  color: var(--white); text-align: right;
+}
+.hdr-meta-val input.ef {
+  color: var(--white); font-family: var(--mono); font-size: 13px;
+  font-weight: 600; text-align: right;
+}
+.hdr-meta-val input.ef:hover  { background: rgba(255,255,255,.08); box-shadow: 0 0 0 3px rgba(255,255,255,.06); }
+.hdr-meta-val input.ef:focus  { background: rgba(255,255,255,.12); box-shadow: 0 0 0 2px rgba(255,255,255,.5); }
+
+/* ════════════════════════════════════════════════════════════
+   PARTIES
+   ════════════════════════════════════════════════════════════ */
+.parties {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  border-bottom: 1px solid var(--navy-08);
+}
+.party { padding: 28px 32px 24px; }
+.party:first-child { padding-left: 48px; }
+.party:last-child  { padding-right: 48px; }
+.party + .party { border-left: 1px solid var(--navy-08); }
+/* Middle (Importer) column — subtle tinted background */
+.party.importer { background: var(--navy-04); }
+
+.party-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--white); background: var(--navy);
+  padding: 3px 10px; border-radius: 2px;
+  margin-bottom: 14px;
+}
+.party-name {
+  font-size: 15px; font-weight: 700; color: var(--navy);
+  display: block; min-height: 23px; margin-bottom: 12px;
+}
+.pf { display: grid; grid-template-columns: 58px 1fr; gap: 2px 8px; align-items: baseline; margin-bottom: 3px; }
+.pf-k {
+  font-family: var(--mono); font-size: 8px; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--navy-40);
+}
+.pf-v {
+  font-size: 12.5px; color: var(--navy); display: block; min-height: 19px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   META STRIP (incoterms / origin / reason / weight)
+   ════════════════════════════════════════════════════════════ */
+.meta-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--navy-04);
+  border-top: 1px solid var(--navy-08);
+  border-bottom: 2px solid var(--navy);
+}
+.ms-item {
+  padding: 14px 20px;
+  border-right: 1px solid var(--navy-08);
+}
+.ms-item:first-child { padding-left: 48px; }
+.ms-item:last-child  { border-right: none; }
+.ms-key {
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--navy-40);
+  margin-bottom: 4px;
+}
+.ms-val {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+  color: var(--navy); display: block; min-height: 19px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   ITEMS TABLE
+   ════════════════════════════════════════════════════════════ */
+.tbl-wrap {}
+table { width: 100%; border-collapse: collapse; }
+
+thead tr { background: var(--navy); }
+th {
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(255,255,255,.65); padding: 11px 10px;
+  text-align: left; white-space: nowrap;
+}
+th.r { text-align: right; }
+th:first-child { padding-left: 48px; }
+th:last-child  { padding-right: 48px; text-align: center; }
+
+tbody tr {
+  border-bottom: 1px solid var(--navy-08);
+  transition: background .08s;
+}
+tbody tr:nth-child(even) { background: var(--navy-04); }
+tbody tr:hover { background: var(--navy-08); }
+
+td { padding: 13px 10px; vertical-align: top; }
+td:first-child { padding-left: 48px; }
+td:last-child  { padding-right: 48px; text-align: center; }
+
+.td-no {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  color: var(--navy-40); padding-top: 3px;
+}
+.td-desc {
+  font-size: 13px; font-weight: 600; color: var(--navy);
+  display: block; min-height: 21px;
+}
+.td-spec {
+  font-size: 11.5px; color: var(--navy-60); display: block;
+  min-height: 17px; margin-top: 2px;
+}
+.td-mono {
+  font-family: var(--mono); font-size: 11.5px; color: var(--navy);
+  display: block; min-height: 19px;
+}
+.td-mono.r { text-align: right; }
+.td-total {
+  font-family: var(--mono); font-size: 13px; font-weight: 700;
+  color: var(--navy); text-align: right; display: block;
+}
+
+/* Row actions */
+.row-acts { display: flex; justify-content: center; gap: 2px; opacity: 0; transition: opacity .12s; }
+tr:hover .row-acts { opacity: 1; }
+.ra { background: none; border: none; cursor: pointer; padding: 4px 6px; border-radius: 2px; font-size: 14px; color: var(--navy-40); transition: all .1s; }
+.ra:hover       { background: var(--navy-08); color: var(--navy); }
+.ra.del:hover   { background: #fff0f0; color: #c00; }
+
+/* Add row */
+.add-row td { padding: 12px 48px !important; }
+
+/* ════════════════════════════════════════════════════════════
+   BOTTOM HALF: NOTES + TOTALS
+   ════════════════════════════════════════════════════════════ */
+.bottom {
+  display: grid; grid-template-columns: 1fr 290px;
+  border-top: 2px solid var(--navy);
+}
+.notes-col {
+  padding: 28px 48px;
+  border-right: 1px solid var(--navy-08);
+}
+.section-title {
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--navy-40);
+  margin-bottom: 10px;
+}
+.notes-body {
+  font-size: 11.5px; color: var(--navy-60); line-height: 1.7;
+  min-height: 64px;
+}
+
+.totals-col { padding: 28px 40px; }
+.t-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 6px 0; border-bottom: 1px solid var(--navy-08);
+}
+.t-row:last-child { border-bottom: none; }
+.t-row.grand {
+  border-top: 2px solid var(--navy); margin-top: 8px;
+  padding-top: 12px; border-bottom: none;
+  background: var(--navy); margin: 10px -40px -28px; padding: 14px 40px;
+}
+.t-key {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--navy-60);
+}
+.t-val {
+  font-family: var(--mono); font-size: 13px; font-weight: 700;
+  color: var(--navy); text-align: right;
+}
+.t-val-edit {
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+  color: var(--navy); text-align: right; min-width: 90px; min-height: 20px;
+}
+.grand .t-key { color: rgba(255,255,255,.65); font-size: 10px; font-weight: 700; }
+.grand .t-val { color: var(--white); font-size: 18px; }
+
+/* ════════════════════════════════════════════════════════════
+   DECLARATION + SIGNATURE
+   ════════════════════════════════════════════════════════════ */
+.decl-sig {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border-top: 1px solid var(--navy-08);
+}
+.decl-col { padding: 24px 48px 24px; border-right: 1px solid var(--navy-08); }
+.sig-col  { padding: 24px 48px 24px; }
+.decl-text {
+  font-size: 11px; color: var(--navy-60); line-height: 1.75; min-height: 48px;
+}
+
+.sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.sig-field { display: flex; flex-direction: column; gap: 5px; }
+.sig-field.full { grid-column: 1 / -1; }
+.sig-lbl {
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--navy-40);
+}
+.sig-input {
+  font-family: var(--sans); font-size: 12px; color: var(--navy);
+  background: transparent; border: none;
+  border-bottom: 1.5px solid var(--navy-20);
+  width: 100%; padding: 4px 2px;
+  transition: border-color .15s;
+}
+.sig-input:focus { outline: none; border-bottom-color: var(--navy); }
+.sig-input::placeholder { color: var(--navy-20); font-size: 11px; }
+
+/* ════════════════════════════════════════════════════════════
+   FOOTER
+   ════════════════════════════════════════════════════════════ */
+.inv-footer {
+  background: var(--navy);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 48px;
+}
+.foot-left {
+  font-family: var(--mono); font-size: 8.5px; color: var(--navy-60);
+  line-height: 1.8; letter-spacing: .04em;
+}
+.foot-right {
+  font-family: var(--mono); font-size: 8.5px; color: var(--navy-60);
+  text-align: right; line-height: 1.8;
+}
+
+/* ════════════════════════════════════════════════════════════
+   TOAST
+   ════════════════════════════════════════════════════════════ */
+#toast {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+  background: var(--navy); color: var(--white);
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+  padding: 11px 24px; border-radius: var(--radius);
+  opacity: 0; transform: translateY(10px);
+  transition: all .22s; pointer-events: none;
+  box-shadow: 0 4px 20px rgba(27,46,75,.3);
+}
+#toast.on { opacity: 1; transform: translateY(0); }
+
+/* ════════════════════════════════════════════════════════════
+   PRINT
+   ════════════════════════════════════════════════════════════ */
+@media print {
+  body { background: #fff; }
+  #toolbar, .add-row, .row-acts, .btn { display: none !important; }
+  .page-wrap { max-width: 100%; padding: 0; margin: 0; }
+  .paper { box-shadow: none; border-radius: 0; }
+  [contenteditable]:hover, [contenteditable]:focus { background: transparent !important; box-shadow: none !important; }
+  input.ef:hover, input.ef:focus { background: transparent !important; box-shadow: none !important; }
+  tbody tr:hover { background: transparent !important; }
+  .sig-input { border-bottom-color: var(--navy-20) !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ TOOLBAR ══════════════ -->
+<div id="toolbar">
+  <div class="tb-left">
+    <div class="tb-logo">CI</div>
+    <span class="tb-title">Invoice Editor</span>
+    <div class="tb-divider"></div>
+    <span class="tb-hint" id="tb-hint">✎  Click any field to edit · Tab to move between fields</span>
+  </div>
+  <div class="tb-right">
+    <button class="btn btn-ghost" onclick="addItem()">＋ Add Item</button>
+    <button class="btn btn-outline" onclick="window.print()">⎙ Print</button>
+    <button class="btn btn-solid"  onclick="savePDF()">↓ Save PDF</button>
+  </div>
+</div>
+
+<!-- ══════════════ INVOICE ══════════════ -->
+<div class="page-wrap">
+<div class="paper" id="invoice">
+
+  <!-- ── HEADER BAND ── -->
+  <div class="inv-header">
+    <div class="hdr-left">
+      <div class="hdr-doc">Commercial Invoice</div>
+      <div class="hdr-sub">International Shipping · For Customs Purposes Only</div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-meta-row">
+        <span class="hdr-meta-key">Invoice No.</span>
+        <span class="hdr-meta-val">
+          <input class="ef right mono" id="inv-no" value="CI-2026-0001" placeholder="INV-XXXX" oninput="syncFooter()"/>
+        </span>
+      </div>
+      <div class="hdr-meta-row">
+        <span class="hdr-meta-key">Date</span>
+        <span class="hdr-meta-val">
+          <input class="ef right" id="inv-date" type="date" value="2026-02-18"/>
+        </span>
+      </div>
+      <div class="hdr-meta-row">
+        <span class="hdr-meta-key">Currency</span>
+        <span class="hdr-meta-val">
+          <input class="ef right mono" id="inv-cur" value="GBP (£)" placeholder="e.g. GBP"/>
+        </span>
+      </div>
+      <div class="hdr-meta-row">
+        <span class="hdr-meta-key">Incoterms</span>
+        <span class="hdr-meta-val">
+          <input class="ef right mono" id="inv-inco" value="DDP" placeholder="e.g. DDP"/>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PARTIES ── -->
+  <div class="parties">
+
+    <div class="party">
+      <div class="party-tag">▲ Ship From &nbsp;·&nbsp; Seller / Exporter</div>
+      <span class="party-name" contenteditable data-ph="Company name">UK GEODIS (FIRSTBASE)</span>
+      <div class="pf"><span class="pf-k">Addr</span><span class="pf-v" contenteditable data-ph="Street">Unit 10, Richardson Way</span></div>
+      <div class="pf"><span class="pf-k"></span><span class="pf-v" contenteditable data-ph="City / Postcode">CV2 2TA, Coventry, England</span></div>
+      <div class="pf"><span class="pf-k">Country</span><span class="pf-v" contenteditable data-ph="Country">United Kingdom</span></div>
+      <div class="pf"><span class="pf-k">EORI</span><span class="pf-v" contenteditable data-ph="EORI number">GB379840445000</span></div>
+      <div class="pf"><span class="pf-k">Tel</span><span class="pf-v" contenteditable data-ph="Phone">+44 7825 667304</span></div>
+      <div class="pf"><span class="pf-k">VAT</span><span class="pf-v" contenteditable data-ph="VAT registration no."></span></div>
+      <div class="pf"><span class="pf-k">Ref</span><span class="pf-v" contenteditable data-ph="Reference / PO no."></span></div>
+    </div>
+
+    <div class="party importer">
+      <div class="party-tag">⇄ Importer &nbsp;·&nbsp; Notified Party</div>
+      <span class="party-name" contenteditable data-ph="Importer name or company"></span>
+      <div class="pf"><span class="pf-k">Addr</span><span class="pf-v" contenteditable data-ph="Street address"></span></div>
+      <div class="pf"><span class="pf-k"></span><span class="pf-v" contenteditable data-ph="City / Postcode"></span></div>
+      <div class="pf"><span class="pf-k">Country</span><span class="pf-v" contenteditable data-ph="Country"></span></div>
+      <div class="pf"><span class="pf-k">EORI</span><span class="pf-v" contenteditable data-ph="EORI / Tax ID number"></span></div>
+      <div class="pf"><span class="pf-k">Tel</span><span class="pf-v" contenteditable data-ph="+00 0000 000000"></span></div>
+      <div class="pf"><span class="pf-k">VAT</span><span class="pf-v" contenteditable data-ph="VAT registration no."></span></div>
+      <div class="pf"><span class="pf-k">Ref</span><span class="pf-v" contenteditable data-ph="Importer reference / PO no."></span></div>
+    </div>
+
+    <div class="party">
+      <div class="party-tag">▼ Ship To &nbsp;·&nbsp; Buyer / Consignee</div>
+      <span class="party-name" contenteditable data-ph="Name or company">Private Individual</span>
+      <div class="pf"><span class="pf-k">Addr</span><span class="pf-v" contenteditable data-ph="Street">12 Avondale Court</span></div>
+      <div class="pf"><span class="pf-k"></span><span class="pf-v" contenteditable data-ph="City / Postcode">Ballyclare, BT39 9YJ</span></div>
+      <div class="pf"><span class="pf-k">Country</span><span class="pf-v" contenteditable data-ph="Country">United Kingdom</span></div>
+      <div class="pf"><span class="pf-k">Export</span><span class="pf-v" contenteditable data-ph="Country of export">Northern Ireland</span></div>
+      <div class="pf"><span class="pf-k">VAT</span><span class="pf-v" contenteditable data-ph="VAT / EORI">N/A</span></div>
+      <div class="pf"><span class="pf-k">Tel</span><span class="pf-v" contenteditable data-ph="Phone">7460063082</span></div>
+      <div class="pf"><span class="pf-k">Ref</span><span class="pf-v" contenteditable data-ph="Reference / PO no."></span></div>
+    </div>
+
+  </div>
+
+  <!-- ── META STRIP ── -->
+  <div class="meta-strip">
+    <div class="ms-item">
+      <div class="ms-key">Incoterms (Full)</div>
+      <span class="ms-val" contenteditable data-ph="e.g. Delivery Duty Paid (DDP)">Delivery Duty Paid (DDP)</span>
+    </div>
+    <div class="ms-item">
+      <div class="ms-key">Country of Origin</div>
+      <span class="ms-val" contenteditable data-ph="Country">China</span>
+    </div>
+    <div class="ms-item">
+      <div class="ms-key">Reason for Export</div>
+      <span class="ms-val" contenteditable data-ph="e.g. Personal Use">Personal Use / IT Equipment</span>
+    </div>
+    <div class="ms-item">
+      <div class="ms-key">Total Net Weight</div>
+      <span class="ms-val" contenteditable data-ph="0.00 kg" id="total-wt">1.30 kg</span>
+    </div>
+  </div>
+
+  <!-- ── ITEMS TABLE ── -->
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:32px">#</th>
+          <th>Description of Goods</th>
+          <th style="width:100px">HS Code</th>
+          <th style="width:80px">Origin</th>
+          <th class="r" style="width:84px">Net Wt (kg)</th>
+          <th class="r" style="width:48px">Qty</th>
+          <th class="r" style="width:100px">Unit Value</th>
+          <th class="r" style="width:104px">Total Value</th>
+          <th style="width:60px">Edit</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+      <tfoot>
+        <tr class="add-row">
+          <td colspan="9">
+            <button class="btn btn-ghost" style="font-size:11px;padding:6px 16px;" onclick="addItem()">＋ Add line item</button>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- ── BOTTOM: NOTES + TOTALS ── -->
+  <div class="bottom">
+
+    <div class="notes-col">
+      <div class="section-title">Declaration &amp; Notes</div>
+      <div class="notes-body" contenteditable
+           data-ph="Add any special instructions, customs notes, or declarations here…">I declare that the information contained in this invoice is true, correct and complete, and that the goods described are of the origin stated. This shipment does not contain any dangerous goods. All values are stated in British Pounds Sterling (GBP).</div>
+    </div>
+
+    <div class="totals-col">
+      <div class="section-title">Summary</div>
+      <div class="t-row">
+        <span class="t-key">Subtotal</span>
+        <span class="t-val" id="t-sub">£0.00</span>
+      </div>
+      <div class="t-row">
+        <span class="t-key">Shipping / Freight</span>
+        <span class="t-val-edit" contenteditable data-ph="£0.00" id="t-ship">£0.00</span>
+      </div>
+      <div class="t-row">
+        <span class="t-key">Other Charges</span>
+        <span class="t-val-edit" contenteditable data-ph="£0.00" id="t-other">£0.00</span>
+      </div>
+      <div class="t-row grand">
+        <span class="t-key">Grand Total (GBP)</span>
+        <span class="t-val" id="t-grand">£0.00</span>
+      </div>
+    </div>
+
+  </div><!-- /bottom -->
+
+  <!-- ── DECLARATION + SIGNATURE ── -->
+  <div class="decl-sig">
+    <div class="decl-col">
+      <div class="section-title">Customs Declaration</div>
+      <div class="decl-text" contenteditable
+           data-ph="Customs origin declaration…">The exporter of the products covered by this document declares that, except where otherwise clearly indicated, these products are of United Kingdom preferential origin. This invoice is issued solely for customs clearance purposes.</div>
+    </div>
+    <div class="sig-col">
+      <div class="section-title">Authorised Signatory</div>
+      <div class="sig-grid">
+        <div class="sig-field">
+          <span class="sig-lbl">Printed Name</span>
+          <input class="sig-input" type="text" placeholder="Full name…"/>
+        </div>
+        <div class="sig-field">
+          <span class="sig-lbl">Date Signed</span>
+          <input class="sig-input" type="date" value="2026-02-18"/>
+        </div>
+        <div class="sig-field">
+          <span class="sig-lbl">Title / Position</span>
+          <input class="sig-input" type="text" placeholder="e.g. Logistics Manager"/>
+        </div>
+        <div class="sig-field">
+          <span class="sig-lbl">Company</span>
+          <input class="sig-input" type="text" placeholder="Company name…"/>
+        </div>
+        <div class="sig-field full">
+          <span class="sig-lbl">Signature</span>
+          <input class="sig-input" type="text" placeholder="Leave blank for wet ink signature" style="padding-bottom:24px;"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="inv-footer">
+    <div class="foot-left">
+      COMMERCIAL INVOICE &nbsp;·&nbsp; FOR CUSTOMS PURPOSES ONLY<br/>
+      Retain a copy for your records
+    </div>
+    <div class="foot-right">
+      <span id="foot-no">CI-2026-0001</span><br/>Page 1 of 1
+    </div>
+  </div>
+
+</div><!-- /paper -->
+</div><!-- /page-wrap -->
+
+<div id="toast"></div>
+
+<!-- ══════════════ JAVASCRIPT ══════════════ -->
+<script>
+/* ── Data ──────────────────────────────────────────────────── */
+let rows = [
+  {
+    desc : 'MacBook Air 13-inch M4',
+    spec : '10-Core CPU · 8-Core GPU · 16GB RAM · 256GB SSD · UK English KB · Silver · UK Plug',
+    hs   : '8471.30.00',
+    org  : 'China',
+    kg   : '1.29',
+    qty  : '1',
+    unit : '740.00'
+  },
+  {
+    desc : 'YubiKey 5C Nano',
+    spec : 'USB-C Security Key · FIDO2 / U2F / PIV / OpenPGP · Yubico AB',
+    hs   : '8473.30.99',
+    org  : 'Sweden',
+    kg   : '0.01',
+    qty  : '1',
+    unit : '58.01'
+  }
+];
+
+/* ── Render table ──────────────────────────────────────────── */
+function render() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+
+  rows.forEach((r, i) => {
+    const total = (parseFloat(r.qty) || 0) * (parseFloat(r.unit) || 0);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="td-no">${i + 1}</span></td>
+      <td>
+        <span class="td-desc" contenteditable data-ph="Product name"    data-i="${i}" data-f="desc">${x(r.desc)}</span>
+        <span class="td-spec" contenteditable data-ph="Specs / details…" data-i="${i}" data-f="spec">${x(r.spec)}</span>
+      </td>
+      <td><span class="td-mono" contenteditable data-ph="0000.00.00" data-i="${i}" data-f="hs">${x(r.hs)}</span></td>
+      <td><span class="td-mono" contenteditable data-ph="Country"    data-i="${i}" data-f="org">${x(r.org)}</span></td>
+      <td><span class="td-mono r" contenteditable data-ph="0.00"   data-i="${i}" data-f="kg">${x(r.kg)}</span></td>
+      <td><span class="td-mono r" contenteditable data-ph="0"      data-i="${i}" data-f="qty">${x(r.qty)}</span></td>
+      <td><span class="td-mono r" contenteditable data-ph="0.00"   data-i="${i}" data-f="unit">${x(r.unit)}</span></td>
+      <td><span class="td-total" id="rt${i}">${fmt(total)}</span></td>
+      <td>
+        <div class="row-acts">
+          <button class="ra"     onclick="dupe(${i})" title="Duplicate">⧉</button>
+          <button class="ra del" onclick="del(${i})"  title="Delete">×</button>
+        </div>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+
+  /* Wire editable cells */
+  tbody.querySelectorAll('[contenteditable]').forEach(el => {
+    el.addEventListener('input', cellInput);
+    el.addEventListener('blur',  cellBlur);
+    el.addEventListener('focus', () => setHint('Editing · Enter to confirm · Escape to cancel'));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter')  { e.preventDefault(); el.blur(); }
+      if (e.key === 'Escape') { e.preventDefault(); el.blur(); }
+    });
+  });
+
+  recalc();
+}
+
+/* ── Helpers ────────────────────────────────────────────────── */
+function x(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function fmt(n) {
+  return '£' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function parse(s) {
+  return parseFloat(String(s).replace(/[^0-9.-]/g, '')) || 0;
+}
+
+/* ── Cell events ────────────────────────────────────────────── */
+function cellInput(e) {
+  const el = e.target, i = +el.dataset.i, f = el.dataset.f;
+  if (isNaN(i) || !f) return;
+  rows[i][f] = el.textContent.trim();
+  if (f === 'qty' || f === 'unit') {
+    const t = (parseFloat(rows[i].qty)||0) * (parseFloat(rows[i].unit)||0);
+    const el2 = document.getElementById(`rt${i}`);
+    if (el2) el2.textContent = fmt(t);
+  }
+  recalc();
+}
+function cellBlur(e) {
+  const el = e.target, i = +el.dataset.i, f = el.dataset.f;
+  if (!isNaN(i) && f) rows[i][f] = el.textContent.trim();
+  recalc();
+  setHint('✎  Click any field to edit · Tab to move between fields');
+}
+
+/* ── Totals ─────────────────────────────────────────────────── */
+function recalc() {
+  const sub   = rows.reduce((s, r) => s + (parseFloat(r.qty)||0)*(parseFloat(r.unit)||0), 0);
+  const ship  = parse(document.getElementById('t-ship').textContent);
+  const other = parse(document.getElementById('t-other').textContent);
+  document.getElementById('t-sub').textContent   = fmt(sub);
+  document.getElementById('t-grand').textContent = fmt(sub + ship + other);
+}
+
+/* ── Row CRUD ───────────────────────────────────────────────── */
+function addItem() {
+  rows.push({ desc:'', spec:'', hs:'', org:'', kg:'0', qty:'1', unit:'0.00' });
+  render();
+  setTimeout(() => {
+    const cells = document.querySelectorAll('[data-f="desc"]');
+    if (cells.length) cells[cells.length - 1].focus();
+  }, 40);
+  toast('New line item added');
+}
+function del(i) {
+  if (rows.length === 1) { toast('At least one item required'); return; }
+  rows.splice(i, 1); render(); toast('Item removed');
+}
+function dupe(i) {
+  rows.splice(i + 1, 0, { ...rows[i] }); render(); toast('Item duplicated');
+}
+
+/* ── Sync invoice no → footer ───────────────────────────────── */
+function syncFooter() {
+  document.getElementById('foot-no').textContent = document.getElementById('inv-no').value || '—';
+}
+
+/* ── Live recalc on shipping/other edits ────────────────────── */
+['t-ship', 't-other'].forEach(id => {
+  document.getElementById(id).addEventListener('input', recalc);
+});
+
+/* ── Global field hints ─────────────────────────────────────── */
+document.querySelectorAll('[contenteditable]:not([data-i])').forEach(el => {
+  el.addEventListener('focus', () => setHint('Editing · Escape to finish'));
+  el.addEventListener('blur',  () => setHint('✎  Click any field to edit · Tab to move between fields'));
+  el.addEventListener('keydown', e => { if (e.key==='Escape') el.blur(); });
+});
+document.querySelectorAll('input.ef, .sig-input').forEach(el => {
+  el.addEventListener('focus', () => setHint('Editing · Tab to next field'));
+  el.addEventListener('blur',  () => setHint('✎  Click any field to edit · Tab to move between fields'));
+});
+
+/* ── Export PDF ─────────────────────────────────────────────── */
+function savePDF() {
+  toast('Opening print dialog — choose "Save as PDF" as the printer');
+  setTimeout(() => window.print(), 350);
+}
+
+/* ── UI helpers ─────────────────────────────────────────────── */
+function setHint(msg) {
+  const el = document.getElementById('tb-hint');
+  el.textContent = msg;
+  el.classList.toggle('active', msg.startsWith('Editing'));
+}
+let _t;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(_t); _t = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+/* ── Keyboard shortcut Ctrl/Cmd+P ───────────────────────────── */
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'p') { e.preventDefault(); savePDF(); }
+});
+
+/* ── Init ───────────────────────────────────────────────────── */
+render();
+</script>
+</body>
+</html>
